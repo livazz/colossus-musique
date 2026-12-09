@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Document 65 : la musique et les sons, zone par zone</title>
+<style>:root{
+ color-scheme: light dark;
+ --bg:#f3ede2; --card:#fffaf1; --card2:#e9e0cf; --text:#2b2620; --muted-t:#6d6355; --line:#dcd0bb; --acc:#b5532f; --bar-bg:#f8f2e7f2;
+ --ok:#4d7a3a; --juge:#7b7163; --reut:#3f6f9e; --refaire:#c07a1e; --manque:#b5532f;
+ --amb:#cdb88e; --phr:#4f86b0; --esc:#d9774f; --note:#d9a52c; --grande:#8e3b2a; --pont:#a3896a; --foe:#c0392b; --grid:#d8ccb6; --ink:#2b2620;
+}
+@media (prefers-color-scheme: dark){
+ :root{
+  --bg:#1b1916; --card:#24211d; --card2:#2e2a24; --text:#ece4d4; --muted-t:#b3a893; --line:#3c362d; --acc:#d9774f; --bar-bg:#1f1c18f2;
+  --ok:#7fb069; --juge:#a59a87; --reut:#6fa3d6; --refaire:#e0a24a; --manque:#e0805a;
+  --amb:#6b5d44; --phr:#5f9bd0; --esc:#e08a5f; --note:#e9b440; --grande:#c0614a; --pont:#8a7458; --foe:#e05a4a; --grid:#3c362d; --ink:#ece4d4;
+ }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:1120px;margin:0 auto;padding:28px 18px 40px}
+a{color:var(--acc)}
+h1{font-size:2rem;line-height:1.2;margin:.2rem 0 .8rem}
+h2{font-size:1.45rem;margin:2.6rem 0 .7rem;display:flex;gap:.6rem;align-items:center}
+h2 span{display:inline-grid;place-items:center;min-width:2.1rem;height:2.1rem;border-radius:50%;background:var(--acc);color:#fff;font-size:1rem}
+h3{font-size:1.15rem;line-height:1.3;margin:1.4rem 0 .4rem}
+p{max-width:78ch}
+.sur{color:var(--muted-t);margin:0;font-size:.95rem}
+.bref{background:var(--card);border:2px solid var(--acc);border-radius:14px;padding:8px 20px 12px;margin:20px 0}
+.bref li{margin:.3rem 0}
+.carte{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:16px 0}
+.carte h3{margin-top:.2rem}
+.grille2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grille4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:10px 0 4px}
+.chiffre{background:var(--card2);border-radius:10px;padding:10px 12px}
+.chiffre b{display:block;font-size:1.6rem;line-height:1.1}
+.chiffre span{font-size:.9rem;color:var(--muted-t)}
+table{border-collapse:collapse;width:100%;font-size:.93rem;margin:8px 0}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-size:.8rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted-t);font-weight:700}
+.matrice th,.matrice td{border:1px solid var(--line)}
+.matrice td:first-child,.matrice th:first-child{background:var(--card2);font-weight:600;width:13%}
+.matrice td{width:14.5%}
+.matrice .tout{text-align:center;background:var(--card2)}
+.table-defile{overflow-x:auto}
+.pill{display:inline-block;font-size:.76rem;font-weight:700;padding:1px 8px;border-radius:99px;color:#fff;white-space:nowrap}
+.p-ok{background:var(--ok)} .p-juge{background:var(--juge)} .p-reut{background:var(--reut)} .p-refaire{background:var(--refaire)} .p-manque{background:var(--manque)}
+.fiche{color:var(--muted-t);font-style:italic}
+figure{margin:0;min-width:0}
+figcaption{font-size:.92rem;margin-top:.45rem;color:var(--muted-t)}
+.plan-img{position:relative;border-radius:12px;overflow:hidden;background:var(--card2)}
+.plan-img img{display:block;width:100%;height:auto}
+.plan-img svg{position:absolute;inset:0;width:100%;height:100%}
+.photo{border-radius:10px;overflow:hidden;aspect-ratio:16/9;background:var(--card2)}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.legende{list-style:none;padding:0;margin:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
+.legende li{display:flex;gap:10px;align-items:flex-start}
+.puce{flex:0 0 auto;width:1.6rem;height:1.6rem;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:.85rem;margin-top:.1rem}
+.colosses{columns:2;column-gap:26px;padding-left:1.1rem}
+.colosses li{margin:.25rem 0;break-inside:avoid}
+.frise{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:12px 0}
+.frise svg{width:100%;height:auto;display:block}
+.f-amb{fill:var(--amb)} .f-phr{fill:var(--phr)} .f-esc{fill:var(--esc)} .f-note{fill:var(--note)} .f-grande{fill:var(--grande);opacity:.85}
+.f-pont{fill:var(--pont)} .f-foe{fill:var(--foe);opacity:.75} .f-grid{stroke:var(--grid);stroke-width:1} .f-sep{stroke:var(--muted-t);stroke-width:1.5;stroke-dasharray:4 4}
+.f-t{fill:var(--text);font:600 13px system-ui,-apple-system,sans-serif} .f-p{fill:var(--muted-t);font:12px system-ui,-apple-system,sans-serif}
+.f-w{fill:#fff;font:600 12px system-ui,-apple-system,sans-serif}
+.f-ligne{stroke:var(--text);stroke-width:1.5;fill:none}
+.o-z{fill:none;stroke-width:5;paint-order:stroke}
+.o-txt{fill:#fff;font:700 24px system-ui,-apple-system,sans-serif;paint-order:stroke;stroke:rgba(0,0,0,.7);stroke-width:5px}
+.o-petit{fill:#fff;font:600 19px system-ui,-apple-system,sans-serif;paint-order:stroke;stroke:rgba(0,0,0,.7);stroke-width:4px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin:14px 0}
+.q h4{margin:0 0 .3rem;font-size:1.05rem}
+.q p{margin:.2rem 0 .5rem;color:var(--muted-t);font-size:.95rem}
+.choix{border:0;padding:0;margin:8px 0 4px;display:flex;flex-direction:column;gap:7px}
+.choix label{display:flex;align-items:flex-start;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer}
+.choix input{accent-color:var(--acc);width:18px;height:18px;margin:.2rem 0 0;flex:0 0 auto}
+.choix label:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.conseil{display:inline-block;margin-left:6px;font-size:.76rem;font-weight:700;padding:0 8px;border-radius:99px;border:1px solid var(--acc);color:var(--acc);white-space:nowrap}
+.rem-bloc{margin:12px 0 4px}
+.rem-bloc label{font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted-t)}
+textarea{width:100%;font:inherit;font-size:.95rem;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;resize:vertical;margin-top:4px}
+.etapes{counter-reset:e;list-style:none;padding:0}
+.etapes li{counter-increment:e;position:relative;padding:10px 12px 10px 52px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:8px 0}
+.etapes li::before{content:counter(e);position:absolute;left:12px;top:10px;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700}
+.etapes .jours{float:right;font-weight:700;color:var(--acc);margin-left:10px}
+.regles li{margin:.35rem 0}
+.regles .date{color:var(--muted-t);font-size:.9rem}
+.cloche li{margin:.35rem 0}
+.repli{background:var(--card);border:1px solid var(--acc);border-radius:12px;padding:4px 16px 10px;margin:18px 0}
+.barre{position:sticky;bottom:0;z-index:5;background:var(--bar-bg);border-top:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.enr{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:10px 22px;font:inherit;font-weight:700;cursor:pointer}
+#compte{font-weight:600}
+#msg{color:var(--muted-t);font-size:.95rem}
+.sommaire{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.sommaire a{display:inline-block;padding:4px 12px;border:1px solid var(--line);border-radius:99px;text-decoration:none;background:var(--card);font-size:.92rem}
+@media (max-width:820px){.grille2,.legende,.chiffres{grid-template-columns:1fr} .grille4{grid-template-columns:1fr 1fr} .colosses{columns:1} h1{font-size:1.6rem}}
+</style>
+</head>
+<body>
+<main>
+<p class="sur">Étude et choix · 9 décembre 2026</p>
+<h1>Document 65 · La musique et les sons, zone par zone</h1>
+<p>Avant la musique qui suit chaque geste (un tour de corde, une cheville prise), on fixe trois choses : <b>les zones</b>, <b>les règles de chaque zone</b>, et <b>la liste des pistes et des bruitages</b> à garder, à refaire ou à fabriquer. Rien n'est fabriqué ni changé dans le jeu : tu valides d'abord.</p>
+<p>Coche une réponse par question (rien n'est coché d'avance ; « mon conseil » marque ma préférence), écris une remarque si tu veux, puis touche <b>Enregistrer</b> en bas.</p>
+<ul class="sommaire">
+ <li><a href="#auj">1 · Aujourd'hui</a></li>
+ <li><a href="#dit">2 · Ce que tu as décidé</a></li>
+ <li><a href="#zones">3 · Les zones</a></li>
+ <li><a href="#regles">4 · Les règles</a></li>
+ <li><a href="#liste">5 · La liste</a></li>
+ <li><a href="#plan">6 · Le plan</a></li>
+ <li><a href="#apres">7 · Plus tard</a></li>
+</ul>
+
+<div class="bref">
+<h3>En bref</h3>
+<ul>
+ <li><b>Six zones :</b> la cellule, le ksar, la herse et le couloir, l'arène du premier colosse, le territoire de chaque colosse, le reste du monde.</li>
+ <li><b>Une règle de fond, la tienne :</b> sans menace, presque rien ; marcher, courir ou frapper dans le vide ne font jamais monter la musique.</li>
+ <li><b>Le combat règle la musique :</b> petits soldats, musique légère ; une horde ou une armée, la grande musique ; un colosse, sa musique à lui, qui s'épaissit.</li>
+ <li><b>À fabriquer :</b> 6 musiques, 15 bruitages (dont ceux des petits soldats et la panique), 10 ambiances. Environ 20 000 crédits. Environ 9 à 10 jours de travail (estimation).</li>
+ <li><b>Ce qui existe déjà et se réutilise :</b> la musique légère des combats, les phrases à l'oud, les jingles de l'épée et du cheval, la couture de la horde, les sons de l'ancien ksar.</li>
+</ul>
+</div>
+
+<!-- ============ 1 ============ -->
+<h2 id="auj"><span>1</span>Ce qu'on a aujourd'hui</h2>
+
+<div class="chiffres">
+ <div class="chiffre"><b>22</b><span>couches de musique qui jouent ensemble et s'ajoutent</span></div>
+ <div class="chiffre"><b>7 sur 8</b><span>colosses ont leur musique (35 pistes), jamais écoutées par toi</span></div>
+ <div class="chiffre"><b>100</b><span>sons au labo des bruitages, dont 56 avec leur scène</span></div>
+ <div class="chiffre"><b>0</b><span>son trié au labo : aucun résultat reçu</span></div>
+</div>
+
+<div class="grille2">
+<div class="carte">
+<h3>La musique</h3>
+<ul>
+ <li>Une seule musique « qui s'épaissit » : 22 couches au même tempo (100 battements par minute, ré mineur), qui bouclent ensemble toutes les 19,2 s. Seul leur volume change.</li>
+ <li>Une couche entre sur le temps suivant et sort sur la mesure suivante, en fondu. Rien ne s'arrête net.</li>
+ <li>Sans menace ni geste : le socle tombe à 12 %, la marche et la course se taisent, le galop reste à peine audible. Le calme revient 5 s après l'action.</li>
+ <li>Par-dessus : 8 accents sur le temps (flèche, épée, nuque…), un tambour à chaque pas de colosse, deux fins et une boucle de deuil.</li>
+ <li>Chaque colosse éveillé impose son style (sa musique). Le premier colosse garde la grande musique de base.</li>
+</ul>
+</div>
+<div class="carte">
+<h3>Le labo des sons</h3>
+<ul>
+ <li>Menu Développeur, Lieux et labos, Labo audio. Deux onglets : Musique et Bruitages.</li>
+ <li><b>Musique :</b> une tuile par couche ; on la touche, la scène se joue (le héros marche, le colosse arrive) et on entend ce que le jeu jouerait. 8 styles à choisir.</li>
+ <li><b>Bruitages :</b> 100 sons dans l'ordre du premier niveau, dont 56 avec leur scène ; trois boutons Garder, Refaire, Couper et une remarque.</li>
+ <li><b>Ton tri n'a jamais été fait :</b> aucun résultat n'est revenu. Le 2 et le 3 décembre, tu as mis « les sons et le labo » à plus tard. Ta règle du 22 novembre tient donc : aucun son ne change avant ton tri.</li>
+ <li>Attendent ton oreille : les 35 pistes des colosses, les 8 prises de la petite herse, les 2 musiques légères de combat, la mélodie au qanoun ou au piano.</li>
+</ul>
+</div>
+</div>
+
+<h3>Ce qui joue, où, aujourd'hui</h3>
+<div class="table-defile">
+<table>
+<tr><th>Où, quand</th><th>Musique</th><th>Bruitages</th></tr>
+<tr><td>Titre</td><td>La musique du titre, basse.</td><td>Les boutons.</td></tr>
+<tr><td>Cellule et ksar, jusqu'à la herse</td><td><b>Aucune</b>, même pendant un combat (ton choix du 8 décembre, appliqué à tout le ksar).</td><td>Les secousses du réveil, pas, sabots, épée, arc, corde, la muraille qui tombe, le troupeau. Le vent de la plaine joue partout. La plupart des mécanismes sont muets.</td></tr>
+<tr><td>Herse arrachée, puis le couloir</td><td>La grande musique revient, en une mesure ; la couche des « monstres » devant la ruée.</td><td>Les coups, les soldats touchés.</td></tr>
+<tr><td>Sceau, premier colosse</td><td>Silence avant le lever (le ronflement), puis la grande musique qui s'épaissit, les tambours des pas, la fin et le deuil.</td><td>Secousse, chute, cri, pierre qui éclate.</td></tr>
+<tr><td>Monde ouvert, sans menace</td><td>Presque rien : le socle à 12 %, le galop à 10 %.</td><td>Le vent de la plaine, sabots, pas, l'eau.</td></tr>
+<tr><td>Combat dans le monde</td><td>La couche « monstres » de la grande musique, ou « chefs » devant un général.</td><td>Épée, soldat touché, soldat qui tombe.</td></tr>
+<tr><td>Territoire d'un colosse</td><td>Sa musique à lui (7 colosses sur 8).</td><td>Ceux du colosse.</td></tr>
+</table>
+</div>
+
+<div class="grille2">
+<div class="carte">
+<h3>Ce qui existe mais ne joue plus</h3>
+<p>Fabriqué pour l'ancien ksar, retiré le 7 décembre. Les fichiers sont là et se réutilisent :</p>
+<ul>
+ <li>La musique légère des combats (2 prises), 3 phrases à l'oud, la mélodie après l'épée (qanoun, piano).</li>
+ <li>Le jingle de l'épée (oud et carillon, que tu avais aimé), celui du cheval retrouvé, deux jingles de réussite.</li>
+ <li>La couture de la horde : son cri, deux ponts, la charge, la fin de la mêlée, le relais à l'oud.</li>
+ <li>Les mécanismes : herse, noria, grille, cloche, longe, dalle, lever du colosse, couloir qui s'effondre, battants du sceau, vent du ksar.</li>
+</ul>
+</div>
+<div class="carte">
+<h3>Ce qui manque le plus</h3>
+<ul>
+ <li><b>Petits soldats :</b> seulement « touché » et « tombe ». Ni voix, ni alerte, ni pas de la horde, ni panique.</li>
+ <li><b>Colosse :</b> pas de voix hors de l'étourdissement, rien pour sa mort, ses yeux qui s'ouvrent, ni l'escalade sur lui.</li>
+ <li><b>Nouveau ksar :</b> le pont-levis, la noria, la herse arrachée, les bannières, la charrette sont muets.</li>
+ <li><b>Ambiances :</b> un seul vent pour tout le monde, du ksar aux dunes et au marais.</li>
+ <li><b>Musique :</b> le Coureur n'a pas la sienne ; aucun colosse n'a sa fin propre ; rien ne marque une énigme résolue.</li>
+</ul>
+</div>
+</div>
+
+<div class="carte">
+<h3>Ce qui cloche aujourd'hui (lu dans le jeu, pas entendu)</h3>
+<ol class="cloche">
+ <li>Des sons posés dans le nouveau ksar ne s'entendent pas : le sceau tranché (grondement et vent), la herse qui « respire », le lien tranché de la prison. Un réglage qui fait taire les sons de la démo d'animation met le volume général à zéro ; nos autres sons passent outre, pas ceux-là.</li>
+ <li>Le vent de la plaine joue aussi dans la prison et dans le ksar.</li>
+ <li>À chaque secousse de la prison, le bruit de chute du colosse part en plus de la secousse.</li>
+ <li>Le troupeau fait des bruits de chèvres, alors que ce sont des moutons depuis le 1er décembre.</li>
+</ol>
+<div class="q" style="margin:10px 0 0">
+ <fieldset class="choix" data-q="cloche" data-titre="Ce qui cloche">
+  <legend><h4>Corriger ces quatre points ?</h4></legend>
+  <label><input type="radio" name="r-cloche" value="a"><span>Oui, tout de suite (les trois premiers rendent ou retirent un son déjà là ; les moutons attendent la fabrication)<span class="conseil">mon conseil</span></span></label>
+  <label><input type="radio" name="r-cloche" value="b"><span>Avec le reste du chantier</span></label>
+ </fieldset>
+</div>
+<div class="rem-bloc"><label for="rem-auj">Remarque sur « aujourd'hui »</label><textarea id="rem-auj" class="rem" data-bloc="aujourdhui" rows="2"></textarea></div>
+</div>
+
+<!-- ============ 2 ============ -->
+<h2 id="dit"><span>2</span>Ce que tu as déjà décidé (et qui tient)</h2>
+<div class="carte">
+<ul class="regles">
+ <li>Presque rien au titre, au début et en exploration ; courir ou frapper dans le vide ne font pas monter la musique. <span class="date">22 nov.</span></li>
+ <li>Rien à la sortie de la cellule. <span class="date">8 déc.</span></li>
+ <li>Jamais la grande musique épique dans le ksar : elle est réservée aux colosses et aux armées ; un combat dans le ksar a la musique légère. <span class="date">24 nov.</span></li>
+ <li>La musique suit ce qu'on voit : une horde ne lance sa musique qu'une fois à l'écran. <span class="date">23 nov.</span></li>
+ <li>Aucune transition brutale entre deux musiques : même tempo, « qui ne fait pas mal aux oreilles ». <span class="date">24 nov.</span></li>
+ <li>La musique d'un colosse monte dès qu'on le voit, à 200 m ; endormi, il ne compte pas. <span class="date">22 nov.</span></li>
+ <li>Une musique par colosse, la même qui s'épaissit, et une fin propre à chacun. <span class="date">4 et 5 déc.</span></li>
+ <li>La herse qui tombe : un petit son de réussite, pas de musique. <span class="date">24 nov.</span></li>
+ <li>Quand le ksar est libéré, la musique change. <span class="date">6 déc.</span></li>
+ <li>Pas d'écran à la mort d'un colosse : le jeu continue, « It has fallen » reste un message léger. <span class="date">28 nov.</span></li>
+  <li>Jamais d'effet ajouté à un son : il se fabrique sur ElevenLabs tel qu'il doit être, ou on l'abandonne. <span class="date">26 nov.</span></li>
+ <li>Aucun son ne change avant ton tri au labo ; chaque son a sa scène au labo. <span class="date">22 et 23 nov.</span></li>
+ <li>Ce matin : des bruitages pour les petits soldats, un petit son de panique quand la horde fuit, un bruit lointain avec la secousse, les mêmes trois notes à chaque énigme résolue. <span class="date">9 déc.</span></li>
+</ul>
+</div>
+
+<!-- ============ 3 ============ -->
+<h2 id="zones"><span>3</span>Les zones</h2>
+<p>Vue droit d'en haut, nord en haut, rendue dans Unity ce matin. Chaque zone a sa propre ambiance et ses propres règles. Dans le jeu, chaque limite serait une boîte ou un cercle réglable dans l'éditeur, hors Play.</p>
+
+<figure>
+<div class="plan-img">
+<img src="images/monde-dessus.jpg" width="1600" height="1200" alt="Le monde vu de dessus, avec les zones de musique">
+<svg viewBox="0 0 1600 1200" aria-hidden="true">
+ <g stroke="rgba(0,0,0,.55)" stroke-width="9" fill="none">
+  <circle cx="423.7" cy="113.6" r="48"/><circle cx="804.5" cy="88" r="24"/><circle cx="196.5" cy="260.8" r="51.2"/><circle cx="249.3" cy="729.6" r="22.4"/>
+  <circle cx="284.5" cy="1061.8" r="32"/><circle cx="652.5" cy="784" r="35.2"/><circle cx="951.7" cy="683.2" r="80"/><circle cx="1351.7" cy="756.8" r="32"/>
+ </g>
+ <g stroke="#f2c14e" stroke-width="5" fill="rgba(242,193,78,.18)">
+  <circle cx="423.7" cy="113.6" r="48"/><circle cx="804.5" cy="88" r="24"/><circle cx="196.5" cy="260.8" r="51.2"/><circle cx="249.3" cy="729.6" r="22.4"/>
+  <circle cx="284.5" cy="1061.8" r="32"/><circle cx="652.5" cy="784" r="35.2"/><circle cx="951.7" cy="683.2" r="80"/><circle cx="1351.7" cy="756.8" r="32"/>
+ </g>
+ <g text-anchor="middle">
+  <text class="o-petit" x="423.7" y="190">Le Haut-Pas</text>
+  <text class="o-petit" x="804.5" y="140">Le Cloué</text>
+  <text class="o-petit" x="196.5" y="340">Le Radeau</text>
+  <text class="o-petit" x="249.3" y="780">L'Enlisé</text>
+  <text class="o-petit" x="284.5" y="1120">Le Buffle</text>
+  <text class="o-petit" x="652.5" y="847">Le Coureur</text>
+  <text class="o-petit" x="951.7" y="790">L'Enclume</text>
+  <text class="o-petit" x="1351.7" y="816">La Lance</text>
+ </g>
+ <rect x="1099" y="98" width="320" height="180" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="10 7"/>
+ <rect x="1198" y="186" width="122" height="86" rx="18" fill="rgba(217,119,79,.25)" stroke="#d9774f" stroke-width="5"/>
+ <rect x="1246" y="160" width="13" height="28" fill="#c0392b"/>
+ <circle cx="1252.8" cy="149.8" r="22.4" fill="rgba(142,27,16,.35)" stroke="#8e1b10" stroke-width="4"/>
+ <text class="o-txt" x="1259" y="310" text-anchor="middle">Le ksar</text>
+ <text class="o-petit" x="1290" y="82" text-anchor="middle">Premier colosse</text>
+ <circle cx="678" cy="387.5" r="9" fill="#fff" stroke="rgba(0,0,0,.6)" stroke-width="3"/>
+ <text class="o-petit" x="694" y="380">Amphithéâtre (essais)</text>
+ <text class="o-txt" x="1130" y="430" text-anchor="middle">Le reste du monde</text>
+ <text class="o-petit" x="1130" y="458" text-anchor="middle">plaines, routes, ponts, lacs</text>
+</svg>
+</div>
+<figcaption>Le monde vu d'en haut (5 km d'ouest en est). En jaune, les territoires des huit colosses, posés dans la scène depuis le 1er décembre. En orange, le ksar ; en rouge, l'arène du premier colosse au bout du couloir. Le cadre blanc pointillé est l'agrandissement ci-dessous.</figcaption>
+</figure>
+
+<h3>Le ksar et l'arène du premier colosse</h3>
+<figure>
+<div class="plan-img">
+<img src="images/ksar-dessus.jpg" width="1600" height="900" alt="Le ksar vu de dessus, avec ses zones">
+<svg viewBox="0 0 1600 900" aria-hidden="true">
+ <polygon points="510,575 531,518 602,472 737,457 796,457 900,442 1046,502 1097,556 1087,658 996,693 992,833 967,854 846,864 704,836 587,804 518,715 500,621" fill="rgba(217,119,79,.16)" stroke="#d9774f" stroke-width="5"/>
+ <rect x="812" y="752" width="88" height="84" rx="8" fill="rgba(79,134,176,.35)" stroke="#3f6f9e" stroke-width="5"/>
+ <rect x="726" y="458" width="84" height="100" rx="8" fill="rgba(138,92,181,.32)" stroke="#8a5cb5" stroke-width="5"/>
+ <rect x="736" y="316" width="64" height="141" rx="6" fill="rgba(192,57,43,.32)" stroke="#c0392b" stroke-width="5"/>
+ <circle cx="768" cy="258" r="112" fill="rgba(142,27,16,.18)" stroke="#8e1b10" stroke-width="5" stroke-dasharray="14 8"/>
+ <line x1="738" y1="458" x2="798" y2="458" stroke="#fff" stroke-width="5"/>
+ <circle cx="768" cy="340" r="8" fill="#fff" stroke="#000" stroke-width="2"/>
+ <path d="M756 246 L780 270 M780 246 L756 270" stroke="#fff" stroke-width="5"/>
+ <g>
+  <circle cx="930" cy="790" r="17" fill="#3f6f9e"/><text class="o-petit" x="930" y="797" text-anchor="middle">1</text>
+  <text class="o-petit" x="952" y="798">Cellule et prison</text>
+  <circle cx="560" cy="650" r="17" fill="#d9774f"/><text class="o-petit" x="560" y="657" text-anchor="middle">2</text>
+  <text class="o-petit" x="582" y="658">Le ksar</text>
+  <circle cx="842" cy="520" r="17" fill="#8a5cb5"/><text class="o-petit" x="842" y="527" text-anchor="middle">3</text>
+  <text class="o-petit" x="864" y="527">Rue haute et grande herse</text>
+  <circle cx="830" cy="400" r="17" fill="#c0392b"/><text class="o-petit" x="830" y="407" text-anchor="middle">4</text>
+  <text class="o-petit" x="852" y="400">Couloir : la ruée, le sceau</text>
+  <circle cx="900" cy="200" r="17" fill="#8e1b10"/><text class="o-petit" x="900" y="207" text-anchor="middle">5</text>
+  <text class="o-petit" x="922" y="207">Arène du premier colosse</text>
+  <text class="o-petit" x="768" y="232" text-anchor="middle">il dort ici</text>
+  <text class="o-petit" x="752" y="346" text-anchor="end">sceau</text>
+  <text class="o-petit" x="725" y="452" text-anchor="end">herse</text>
+  <text class="o-txt" x="160" y="140">6 · Le reste du monde</text>
+ </g>
+</svg>
+</div>
+<figcaption>Un kilomètre de large. Le cercle de l'arène fait 70 m de rayon : la distance où la musique du colosse compte déjà aujourd'hui. La rivière traverse le ksar d'ouest en est.</figcaption>
+</figure>
+
+<div class="grille4" style="margin-top:14px">
+ <figure><div class="photo"><img src="images/z1-sortie-prison.jpg" alt="La sortie de la prison"></div><figcaption>1 · La sortie de la prison</figcaption></figure>
+ <figure><div class="photo"><img src="images/z2-place-du-marche.jpg" alt="La place du marché"></div><figcaption>2 · La place du marché, deux gardes sur un toit</figcaption></figure>
+ <figure><div class="photo"><img src="images/z3-grande-herse.jpg" alt="La grande herse"></div><figcaption>3 · Devant la grande herse</figcaption></figure>
+ <figure><div class="photo"><img src="images/z4-couloir-sceau.jpg" alt="La ruée dans le couloir"></div><figcaption>4 · La ruée dans le couloir</figcaption></figure>
+</div>
+
+<h3>Les zones, une par une</h3>
+<ul class="legende">
+ <li><span class="puce" style="background:#3f6f9e">1</span><span><b>La cellule et la prison.</b> Le départ : le réveil, les secousses, la sortie. Les geôliers.</span></li>
+ <li><span class="puce" style="background:#d9774f">2</span><span><b>Le ksar.</b> Tout l'intérieur des murs : ruines, bergerie, noria, arsenal, pas de tir, pont-levis, place du marché, quartier des tours, citadelle, palmeraie. On explore et on apprend.</span></li>
+ <li><span class="puce" style="background:#8a5cb5">3</span><span><b>La rue haute et la grande herse.</b> L'approche de la sortie. La herse respire, puis on l'arrache.</span></li>
+ <li><span class="puce" style="background:#c0392b">4</span><span><b>Le couloir.</b> La ruée de la horde, puis le sceau qu'on tranche.</span></li>
+ <li><span class="puce" style="background:#8e1b10">5</span><span><b>L'arène du premier colosse.</b> Il dort au bout du couloir, se lève, on le combat.</span></li>
+ <li><span class="puce" style="background:#c99a2e">6</span><span><b>Le territoire de chaque colosse</b> (les huit cercles jaunes) et <b>le reste du monde</b> : plaines, routes, ponts, lacs, l'amphithéâtre.</span></li>
+</ul>
+<p style="margin-bottom:.2rem"><b>Les huit colosses du monde</b> (tu ne les connais pas tous par leur nom) :</p>
+<ul class="colosses">
+ <li><b>Le Haut-Pas</b>, quatre longues jambes, le corps très haut ; les dunes, au nord-ouest. Allumé.</li>
+ <li><b>Le Cloué</b>, qu'on cloue au sol avec quatre pieux ; la plaine de sel, au nord. Allumé.</li>
+ <li><b>Le Radeau</b>, un large dos plat qu'on dirige debout dessus ; l'oued, à l'ouest. Pas encore allumé.</li>
+ <li><b>L'Enlisé</b>, pris dans un marais, qu'on en sort ; à l'ouest. Pas encore allumé.</li>
+ <li><b>Le Buffle</b>, un bouclier devant, une croupe derrière ; la carrière, au sud-ouest. Pas encore allumé.</li>
+ <li><b>Le Coureur</b>, qui se met à courir et te traîne quand ta corde le tient ; au centre. Allumé.</li>
+ <li><b>L'Enclume</b>, qui frappe le sol et marque des cercles de choc ; le basalte, au centre. Pas encore allumé.</li>
+ <li><b>La Lance</b>, une lance géante plantée dans le dos, à arracher ; la steppe, à l'est. Allumée.</li>
+</ul>
+
+<div class="q">
+ <fieldset class="choix" data-q="zones" data-titre="Les zones">
+  <legend><h4>Question 1 · Ces zones te vont ?</h4></legend>
+  <label><input type="radio" name="r-zones" value="a"><span>Oui, telles quelles<span class="conseil">mon conseil</span></span></label>
+  <label><input type="radio" name="r-zones" value="b"><span>Oui, mais un ksar plus découpé : une ambiance par quartier</span></label>
+  <label><input type="radio" name="r-zones" value="c"><span>Moins de zones : le ksar, les colosses, le reste du monde</span></label>
+ </fieldset>
+ <div class="rem-bloc"><label for="rem-zones">Remarque sur les zones</label><textarea id="rem-zones" class="rem" data-bloc="zones" rows="2"></textarea></div>
+</div>
+
+<!-- ============ 4 ============ -->
+<h2 id="regles"><span>4</span>Les règles, zone par zone</h2>
+<p>Une ligne par situation, une colonne par zone. Les cases marquées « question » renvoient aux choix plus bas. Le reste est ma proposition, tirée de tes règles.</p>
+<div class="table-defile">
+<table class="matrice">
+<tr><th>Situation</th><th>1 · Cellule</th><th>2 · Ksar</th><th>3-4 · Herse et couloir</th><th>5 · Premier colosse</th><th>6 · Territoire d'un colosse</th><th>6 · Reste du monde</th></tr>
+<tr><td>Rien ne menace</td><td>Aucune musique. Ambiance de la prison.</td><td>Ambiance du ksar. Silence, ou de rares phrases à l'oud aux découvertes (question 3).</td><td>Ambiance du couloir. La herse respire.</td><td>Il dort : silence, son ronflement.</td><td>Ambiance du lieu (dunes, sel, marais…).</td><td>Ambiance du lieu (question 4).</td></tr>
+<tr><td>Marcher, courir</td><td>Rien de plus.</td><td>Rien de plus.</td><td>Rien de plus.</td><td colspan="2">Colosse éveillé : la marche et la course s'ajoutent sous sa musique, selon la vitesse.</td><td>Rien de plus.</td></tr>
+<tr><td>À cheval</td><td>—</td><td>Rien de plus (question 7).</td><td>Rien de plus.</td><td colspan="2">Colosse éveillé : la couche du cheval s'ajoute sous sa musique.</td><td>Question 7.</td></tr>
+<tr><td>Petits soldats (1 à 5)</td><td>Musique légère (question 3).</td><td>Musique légère, seule ; jamais l'épique (question 3).</td><td>La ruée compte comme une horde (plus bas).</td><td colspan="2">Sous la musique du colosse : rien de plus.</td><td>Musique légère, ou comme aujourd'hui (question 5).</td></tr>
+<tr><td>Grosses unités (question 2)</td><td>Question 6.</td><td>Question 6.</td><td>—</td><td colspan="2">Sous la musique du colosse : la couche « chefs », plus bas.</td><td>Question 6.</td></tr>
+<tr><td>Une horde, une armée</td><td>—</td><td>—</td><td>Quand la horde est à l'écran : deux mesures de pont, puis la grande musique en paliers ; son cri à la charge ; une phrase de fin quand la mêlée cesse.</td><td>Elle fuit quand il se lève : le son de panique.</td><td>Sous la musique du colosse.</td><td>La couche « monstres », puis « chefs » (comme aujourd'hui).</td></tr>
+<tr><td>Le colosse</td><td>Les secousses : bruitage et bruit lointain, pas de musique.</td><td>Jamais sa musique ici.</td><td>Sceau tranché : la musique retombe ; grondement, vent.</td><td>Au BOOM, la grande musique s'épaissit : socle, colosse, puis les gestes. Un tambour à chaque pas. Abattu : sa fin, puis le deuil.</td><td>À son éveil, sa musique à lui : son socle d'abord, la couche « colosse » à 70 m ou s'il est à l'écran à 200 m. Abattu : sa fin propre, puis le deuil.</td><td>—</td></tr>
+<tr><td>Une énigme cède</td><td colspan="6" class="tout">Partout les mêmes trois notes : porte, cible, pont, tour, herse, détour (question 8).</td></tr>
+<tr><td>Le ksar libéré</td><td colspan="2" class="tout">Une musique douce propre au ksar libéré, quand on y revient (question 9).</td><td colspan="4" class="tout">—</td></tr>
+</table>
+</div>
+
+<h3>Ce qui entre, ce qui sort, en combien de temps</h3>
+<p>Les valeurs en gras sont celles du jeu aujourd'hui ; les autres sont proposées. Tout entre sur le temps ou la mesure, et sort en fondu dans le jeu, jamais dans le fichier.</p>
+<div class="table-defile">
+<table>
+<tr><th>Ce qui joue</th><th>Entre</th><th>Reste après</th><th>Sort en</th></tr>
+<tr><td>L'ambiance d'une zone</td><td>en passant la limite</td><td>—</td><td>fondu croisé de 3 s avec la suivante</td></tr>
+<tr><td>Une phrase à l'oud (ksar)</td><td>à une découverte, une toutes les 45 s au plus, jamais en combat</td><td>—</td><td>elle finit seule</td></tr>
+<tr><td>La musique légère (petits soldats)</td><td><b>0,5 s</b> après le premier ennemi, sur le temps suivant</td><td><b>4 s</b> après le dernier</td><td>1 mesure (2,4 s)</td></tr>
+<tr><td>Le tambour grave (grosse unité)</td><td>0,3 s après qu'elle engage, sur la mesure</td><td>4 s</td><td>1 mesure</td></tr>
+<tr><td>La grande musique d'une horde</td><td>quand la horde est à l'écran, après 2 mesures de pont, en paliers</td><td><b>8 s</b></td><td>2 mesures</td></tr>
+<tr><td>La couche « chefs »</td><td><b>0,3 s</b></td><td><b>6 s</b></td><td>1 mesure</td></tr>
+<tr><td>La musique d'un colosse</td><td>à son éveil, sur la mesure ; la couche « colosse » <b>aussitôt</b> à 70 m</td><td><b>8 s</b></td><td>2 mesures</td></tr>
+<tr><td>Les gestes sur le colosse (escalade, corde, nuque)</td><td><b>0,2 à 0,3 s</b></td><td><b>1,5 à 3 s</b></td><td>1 mesure</td></tr>
+<tr><td>Les trois notes de réussite</td><td>au geste réussi, sur le demi-temps</td><td>—</td><td>elles finissent seules</td></tr>
+<tr><td>Le retour au calme</td><td>—</td><td>—</td><td><b>5 s</b> après la fin de l'action</td></tr>
+</table>
+</div>
+
+<div class="frise">
+<p class="f-t" style="margin:.2rem 0 .4rem;font-weight:700">De la cellule au premier colosse : ce qu'on entendrait</p>
+<svg viewBox="0 0 1000 262" role="img" aria-label="Frise de la cellule au premier colosse">
+ <g class="f-p" text-anchor="middle">
+  <text x="45" y="18">1 · Cellule</text><text x="280" y="18">2 · Le ksar</text><text x="500" y="18">3 · Herse</text><text x="590" y="18">4 · Couloir</text><text x="675" y="18">Sceau</text><text x="850" y="18">5 · Premier colosse</text>
+ </g>
+ <g class="f-sep"><line x1="90" y1="24" x2="90" y2="236"/><line x1="470" y1="24" x2="470" y2="236"/><line x1="530" y1="24" x2="530" y2="236"/><line x1="650" y1="24" x2="650" y2="236"/><line x1="700" y1="24" x2="700" y2="236"/></g>
+ <text class="f-t" x="4" y="44">Ambiance</text>
+ <rect class="f-amb" x="0" y="50" width="88" height="24" rx="5"/><rect class="f-amb" x="92" y="50" width="376" height="24" rx="5"/><rect class="f-amb" x="472" y="50" width="176" height="24" rx="5"/><rect class="f-amb" x="652" y="50" width="348" height="24" rx="5"/>
+ <g class="f-p" text-anchor="middle"><text x="45" y="67">prison</text><text x="280" y="67">vent du ksar, oiseaux, rivière</text><text x="560" y="67">vent entre les murs</text><text x="826" y="67">vent, ronflement, puis le combat</text></g>
+ <text class="f-t" x="4" y="100">Musique douce</text>
+ <text class="f-p" x="45" y="128" text-anchor="middle">silence</text>
+ <rect class="f-phr" x="132" y="114" width="16" height="18" rx="4"/><rect class="f-phr" x="250" y="114" width="16" height="18" rx="4"/><rect class="f-phr" x="410" y="114" width="16" height="18" rx="4"/>
+ <rect class="f-esc" x="170" y="108" width="64" height="30" rx="6"/><rect class="f-esc" x="322" y="108" width="68" height="30" rx="6"/>
+ <text class="f-w" x="202" y="128" text-anchor="middle">combat</text><text class="f-w" x="356" y="128" text-anchor="middle">combat</text>
+ <path class="f-note" d="M292 112 l9 11 l-9 11 l-9 -11z M448 112 l9 11 l-9 11 l-9 -11z M500 112 l9 11 l-9 11 l-9 -11z"/>
+ <text class="f-t" x="4" y="160">Grande musique</text>
+ <line class="f-ligne" x1="0" y1="236" x2="1000" y2="236"/>
+ <rect class="f-pont" x="534" y="212" width="28" height="24" rx="3"/>
+ <path class="f-grande" d="M562 236 L562 214 L590 214 L590 196 L620 196 L620 180 L650 180 L700 228 L700 236 Z"/>
+ <path class="f-grande" d="M762 236 L768 190 L790 178 L830 170 L870 164 L930 162 L930 150 L962 150 L962 196 L1000 196 L1000 236 Z"/>
+ <g class="f-p" text-anchor="middle">
+  <text x="548" y="206">pont</text><text x="606" y="172">paliers</text><text x="694" y="196" text-anchor="start">retombe</text><text x="731" y="226">silence</text><text x="766" y="172">BOOM</text><text x="850" y="158">s'épaissit</text><text x="946" y="144">fin</text><text x="981" y="190">deuil</text>
+ </g>
+ <g transform="translate(0,246)" class="f-p">
+  <rect class="f-phr" x="0" y="2" width="12" height="10" rx="2"/><text x="16" y="11">phrase à l'oud</text>
+  <rect class="f-esc" x="130" y="2" width="12" height="10" rx="2"/><text x="146" y="11">musique légère</text>
+  <path class="f-note" d="M262 1 l6 6 l-6 6 l-6 -6z"/><text x="272" y="11">trois notes</text>
+  <rect class="f-pont" x="360" y="2" width="12" height="10" rx="2"/><text x="376" y="11">pont</text>
+  <rect class="f-grande" x="430" y="2" width="12" height="10" rx="2"/><text x="446" y="11">grande musique (hauteur = volume)</text>
+ </g>
+</svg>
+<p class="sur">La ligne du ksar montre la réponse « b » de la question 3 (phrases rares et musique légère). Avec « a », elle reste vide jusqu'à la herse.</p>
+</div>
+
+<div class="frise">
+<p class="f-t" style="margin:.2rem 0 .4rem;font-weight:700">Un combat dans le ksar, seconde par seconde (proposition)</p>
+<svg viewBox="0 0 1000 232" role="img" aria-label="Frise d'un combat dans le ksar">
+ <g class="f-grid">
+  <line x1="40" y1="20" x2="40" y2="196"/><line x1="109.6" y1="20" x2="109.6" y2="196"/><line x1="179.2" y1="20" x2="179.2" y2="196"/><line x1="248.8" y1="20" x2="248.8" y2="196"/><line x1="318.4" y1="20" x2="318.4" y2="196"/><line x1="388" y1="20" x2="388" y2="196"/><line x1="457.6" y1="20" x2="457.6" y2="196"/><line x1="527.2" y1="20" x2="527.2" y2="196"/><line x1="596.8" y1="20" x2="596.8" y2="196"/><line x1="666.4" y1="20" x2="666.4" y2="196"/><line x1="736" y1="20" x2="736" y2="196"/><line x1="805.6" y1="20" x2="805.6" y2="196"/><line x1="875.2" y1="20" x2="875.2" y2="196"/><line x1="944.8" y1="20" x2="944.8" y2="196"/>
+ </g>
+ <text class="f-t" x="4" y="16">Ennemis</text>
+ <rect class="f-foe" x="127" y="24" width="493" height="20" rx="4"/><text class="f-w" x="372" y="38" text-anchor="middle">deux gardes (de 3 s à 20 s)</text>
+ <rect class="f-foe" x="301" y="50" width="232" height="20" rx="4"/><text class="f-w" x="417" y="64" text-anchor="middle">un geôlier (de 9 s à 17 s)</text>
+ <text class="f-t" x="4" y="92">Musique légère</text>
+ <path class="f-esc" d="M144 130 L150 100 L736 100 L806 130 Z"/>
+ <text class="f-w" x="440" y="120" text-anchor="middle">entre sur le temps, 0,5 s après ; reste 4 s après le dernier ; sort en une mesure</text>
+ <text class="f-t" x="4" y="150">Tambour grave</text>
+ <path class="f-grande" d="M318 184 L324 158 L649 158 L719 184 Z"/>
+ <text class="f-w" x="484" y="176" text-anchor="middle">avec le geôlier, sur la mesure (question 6)</text>
+ <line class="f-ligne" x1="40" y1="196" x2="975" y2="196"/>
+ <g class="f-p" text-anchor="middle"><text x="40" y="214">0 s</text><text x="185" y="214">5 s</text><text x="330" y="214">10 s</text><text x="475" y="214">15 s</text><text x="620" y="214">20 s</text><text x="765" y="214">25 s</text><text x="910" y="214">30 s</text></g>
+ <text class="f-p" x="975" y="230" text-anchor="end">une barre fine = une mesure (2,4 s)</text>
+</svg>
+</div>
+
+<h3>Les questions sur les règles</h3>
+
+<div class="q">
+ <fieldset class="choix" data-q="gesiers" data-titre="Grosses unités : de qui parlais-tu">
+  <legend><h4>Question 2 · Dans ta dictée, « des grosses unités comme les gésiers » : c'était qui ?</h4></legend>
+  <p>Le correcteur a pu déformer le mot. Je ne tranche pas.</p>
+  <label><input type="radio" name="r-gesiers" value="a"><span>Les geôliers du ksar (ceux qui tombent en cinq coups)</span></label>
+  <label><input type="radio" name="r-gesiers" value="b"><span>Les généraux et les lieutenants (les cavaliers commandés par l'IA)</span></label>
+  <label><input type="radio" name="r-gesiers" value="c"><span>Les deux, avec la même règle</span></label>
+  <label><input type="radio" name="r-gesiers" value="d"><span>Autre chose (dis-le dans la remarque)</span></label>
+ </fieldset>
+</div>
+
+<div class="q">
+ <fieldset class="choix" data-q="ksar" data-titre="Le ksar après la cellule">
+  <legend><h4>Question 3 · Dans le nouveau ksar, après la sortie de la cellule</h4></legend>
+  <p>Aujourd'hui, tout le ksar est muet, combats compris : ton « rien à la sortie de la cellule » a été appliqué jusqu'à la herse.</p>
+  <label><input type="radio" name="r-ksar" value="a"><span>Silence partout jusqu'à la herse, comme aujourd'hui</span></label>
+  <label><input type="radio" name="r-ksar" value="b"><span>Silence à la sortie, puis de rares phrases à l'oud aux découvertes et la musique légère pendant les combats ; jamais l'épique<span class="conseil">mon conseil</span></span></label>
+ </fieldset>
+</div>
+
+<div class="q">
+ <fieldset class="choix" data-q="monde" data-titre="Le monde ouvert sans menace">
+  <legend><h4>Question 4 · Dans le monde ouvert, quand rien ne menace</h4></legend>
+  <label><input type="radio" name="r-monde" value="a"><span>Comme aujourd'hui : l'ambiance du lieu et le socle de la grande musique, très bas<span class="conseil">mon conseil</span></span></label>
+  <label><input type="radio" name="r-monde" value="b"><span>L'ambiance seule, aucune musique (comme Shadow of the Colossus)</span></label>
+  <label><input type="radio" name="r-monde" value="c"><span>L'ambiance, le socle très bas, et une courte phrase de temps en temps (une toutes les une à deux minutes au plus)</span></label>
+ </fieldset>
+</div>
+
+<div class="q">
+ <fieldset class="choix" data-q="petits" data-titre="Petits soldats hors du ksar">
+  <legend><h4>Question 5 · Un petit groupe de soldats hors du ksar (un à cinq)</h4></legend>
+  <p>Le 24 novembre, tu as trouvé la couche « monstres » « beaucoup trop violente » pour de petits ennemis.</p>
+  <label><input type="radio" name="r-petits" value="a"><span>La musique légère, comme dans le ksar ; la grande musique reste aux hordes, aux armées et aux colosses<span class="conseil">mon conseil</span></span></label>
+  <label><input type="radio" name="r-petits" value="b"><span>Comme aujourd'hui : la couche « monstres » de la grande musique</span></label>
+ </fieldset>
+</div>
+
+<div class="q">
+ <fieldset class="choix" data-q="gros" data-titre="Grosses unités">
+  <legend><h4>Question 6 · Une grosse unité qui se bat (hors de l'arène d'un colosse)</h4></legend>
+  <label><input type="radio" name="r-gros" value="a"><span>La musique légère, plus un tambour grave tant qu'elle se bat<span class="conseil">mon conseil</span></span></label>
+  <label><input type="radio" name="r-gros" value="b"><span>La couche « chefs » de la grande musique (comme les généraux aujourd'hui)</span></label>
+  <label><input type="radio" name="r-gros" value="c"><span>Rien de plus que pour les petits soldats</span></label>
+ </fieldset>
+</div>
+
+<div class="q">
+ <fieldset class="choix" data-q="cheval" data-titre="À cheval sans menace">
+  <legend><h4>Question 7 · À cheval, sans menace</h4></legend>
+  <label><input type="radio" name="r-cheval" value="a"><span>Comme aujourd'hui : le galop à peine audible (10 %) hors du ksar, rien dans le ksar<span class="conseil">mon conseil</span></span></label>
+  <label><input type="radio" name="r-cheval" value="b"><span>Rien du tout : seulement les sabots</span></label>
+  <label><input type="radio" name="r-cheval" value="c"><span>Un peu plus présent : une couche douce qui suit le galop, dans le monde ouvert seulement</span></label>
+ </fieldset>
+</div>
+
+<div class="q">
+ <fieldset class="choix" data-q="regles" data-titre="Le reste des règles">
+  <legend><h4>Le reste du tableau et des délais te va ?</h4></legend>
+  <label><input type="radio" name="r-regles" value="a"><span>Oui</span></label>
+  <label><input type="radio" name="r-regles" value="b"><span>Non : voir ma remarque</span></label>
+ </fieldset>
+ <div class="rem-bloc"><label for="rem-regles">Remarque sur les règles</label><textarea id="rem-regles" class="rem" data-bloc="regles" rows="2"></textarea></div>
+</div>
+
+<!-- ============ 5 ============ -->
+<h2 id="liste"><span>5</span>La liste des pistes et des bruitages</h2>
+<p><span class="pill p-ok">Garder</span> déjà dans le jeu · <span class="pill p-juge">À juger au labo</span> jamais trié · <span class="pill p-reut">Réutiliser</span> existe, à rebrancher · <span class="pill p-refaire">Refaire</span> · <span class="pill p-manque">Manque</span> à fabriquer. Pour chaque manque, la ligne en italique sert à le fabriquer.</p>
+
+<h3>La musique</h3>
+<div class="table-defile">
+<table>
+<tr><th>Piste</th><th>Où, quand</th><th>Statut</th><th>Pour la fabriquer</th></tr>
+<tr><td>La grande musique : 20 couches (socle, marche, course, cheval, monstres, chefs, colosse, escalade, corde, vol, nuque…)</td><td>premier colosse, armées, monde</td><td><span class="pill p-ok">Garder</span></td><td></td></tr>
+<tr><td>Accents (8), tambours des pas, deux fins, deuil</td><td>sur le temps ; mort d'un colosse</td><td><span class="pill p-ok">Garder</span></td><td></td></tr>
+<tr><td>Musique du titre (deux versions)</td><td>titre</td><td><span class="pill p-ok">Garder</span></td><td></td></tr>
+<tr><td>Musiques des sept colosses (35 pistes)</td><td>leurs territoires</td><td><span class="pill p-juge">À juger au labo</span></td><td></td></tr>
+<tr><td>Musique légère des combats (2 prises)</td><td>ksar, petits groupes</td><td><span class="pill p-reut">Réutiliser</span></td><td>choisir la prise au labo</td></tr>
+<tr><td>Trois phrases à l'oud, mélodie après l'épée (qanoun, piano)</td><td>ksar, découvertes</td><td><span class="pill p-reut">Réutiliser</span></td><td></td></tr>
+<tr><td>Jingle de l'épée (oud et carillon), jingle du cheval retrouvé</td><td>prise de l'épée, retrouvailles</td><td><span class="pill p-reut">Réutiliser</span></td><td></td></tr>
+<tr><td>Couture de la horde : cri, deux ponts, charge, fin de la mêlée, relais à l'oud</td><td>la ruée du couloir</td><td><span class="pill p-reut">Réutiliser</span></td><td></td></tr>
+<tr><td>Jingles de réussite (oud, qanoun)</td><td>énigmes</td><td><span class="pill p-juge">À juger au labo</span></td><td>question 8</td></tr>
+<tr><td>Couches « repos » et « pas » à l'oud (essai du 26 nov.)</td><td>ksar libéré</td><td><span class="pill p-juge">À juger au labo</span></td><td>question 9</td></tr>
+<tr><td><b>M1 · Trois notes de réussite</b></td><td>toutes les énigmes</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Trois notes claires pincées à l'oud, qui montent (ré, fa, la), sèches et chaudes ; 1,5 à 2 s ; non bouclé ; 4 prises.</td></tr>
+<tr><td><b>M2 · Le ksar libéré</b></td><td>ksar, après la dernière bannière</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Oud et cordes douces, lumineux, sans percussion lourde ; 100 battements par minute, ré mineur ; boucle de 8 mesures (19,2 s). Seulement si la question 9 le demande.</td></tr>
+<tr><td><b>M3 · Le tambour des grosses unités</b></td><td>ksar et monde (question 6)</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Grand tambour sur cadre et violoncelles graves en ostinato, sans cuivres, sombre mais pas épique ; 100 bpm, ré mineur ; boucle de 8 mesures, à poser sous la musique légère.</td></tr>
+<tr><td><b>M4 · La musique du Coureur</b> : socle, colosse, escalade, corde, nuque</td><td>son territoire</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Comme les sept autres : 5 pistes de 8 mesures, 100 bpm, ré mineur ; percussions rapides et cordes qui courent, pour un colosse qui galope.</td></tr>
+<tr><td><b>M5 · Une fin propre par colosse</b> (8)</td><td>quand il tombe</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Dans le style de chacun : 8 à 12 s, non bouclée, part sur la mesure et se pose sur ré. Décidé le 5 décembre.</td></tr>
+<tr><td><b>M6 · Courtes phrases du monde ouvert</b></td><td>exploration (question 4, réponse c)</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Ney ou oud seul, 4 phrases de 8 à 16 s, non bouclées, 100 bpm, ré mineur. Seulement si la question 4 le demande.</td></tr>
+</table>
+</div>
+
+<h3>Les bruitages</h3>
+<div class="table-defile">
+<table>
+<tr><th>Son</th><th>Où, quand</th><th>Statut</th><th>Pour le fabriquer</th></tr>
+<tr><td>Héros : pas (sol, pierre), saut, réception, touché, à terre</td><td>partout</td><td><span class="pill p-juge">À juger au labo</span></td><td></td></tr>
+<tr><td>Cheval : sabots, saut, réception, se cabre, hennit, souffle, selle, sifflet, charge</td><td>partout</td><td><span class="pill p-juge">À juger au labo</span></td><td></td></tr>
+<tr><td>Épée (vide, soldat, chef, colosse), arc (tendu, tir, flèche plantée), corde (plantée, cassée, tranchée)</td><td>partout</td><td><span class="pill p-juge">À juger au labo</span></td><td></td></tr>
+<tr><td>Colosse : secousse, chute, cri, pierre qui éclate</td><td>combats</td><td><span class="pill p-juge">À juger au labo</span></td><td></td></tr>
+<tr><td>Soldat touché, soldat qui tombe, garde qui tire</td><td>combats</td><td><span class="pill p-ok">Garder</span></td><td></td></tr>
+<tr><td>Muraille qui tombe (3), roche cassée, eau, interface, signal (cloche)</td><td>partout</td><td><span class="pill p-ok">Garder</span></td><td></td></tr>
+<tr><td>Herse (fracas), noria, grille, cloche, longe, dalle, lever du colosse, couloir qui s'effondre, battants du sceau</td><td>ksar</td><td><span class="pill p-reut">Réutiliser</span></td><td>à rebrancher sur les mécanismes du nouveau ksar</td></tr>
+<tr><td>Bois qui casse (8 prises), chute de la petite herse (8 prises)</td><td>porte vermoulue, ksar</td><td><span class="pill p-reut">Réutiliser</span></td><td>jamais branchés</td></tr>
+<tr><td>Le troupeau</td><td>bergerie</td><td><span class="pill p-refaire">Refaire</span></td><td class="fiche">Les mêmes moments en moutons : bêlements calmes, surprise, fuite, galop d'un troupeau ; 2 à 5 s ; 4 prises chacun.</td></tr>
+<tr><td><b>B1 · Un garde te repère</b></td><td>ksar, monde</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Un homme crie une alerte brève, sans mot reconnaissable, en plein air ; 0,8 s ; non bouclé ; 4 prises.</td></tr>
+<tr><td><b>B2 · Un soldat frappe</b></td><td>combats</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Grognement court d'effort, voix d'homme ; 0,4 s ; 6 prises.</td></tr>
+<tr><td><b>B3 · Lame contre lame</b></td><td>combats</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Deux lames qui se heurtent, net et sec ; 0,4 s ; 4 prises.</td></tr>
+<tr><td><b>B4 · Une horde qui court</b></td><td>ruée, armées</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Une cinquantaine d'hommes qui courent sur de la terre battue, sans voix ; boucle de 6 s.</td></tr>
+<tr><td><b>B5 · La panique de la horde</b></td><td>quand le colosse se lève</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Cris de peur de nombreux hommes qui s'enfuient et s'éloignent ; 3 à 4 s ; non bouclé ; 4 prises. Ta demande du 9 décembre.</td></tr>
+<tr><td><b>B6 · La horde cogne aux barreaux</b></td><td>herse, ruée</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Coups sourds de métal sur une grille et cris étouffés derrière ; boucle de 4 s.</td></tr>
+<tr><td><b>B7 · Une grosse unité</b> : voix, pas lourds, coup lourd</td><td>question 2</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Grognement grave d'un homme massif, 0,8 s ; pas lourds, 0,4 s ; une masse qui frappe la terre, 0,8 s ; 4 prises chacun.</td></tr>
+<tr><td><b>B8 · Le bruit lointain de la secousse</b></td><td>prison, approche du colosse</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Grondement sourd et lointain, comme un tonnerre sous la terre ; 3 à 4 s ; 4 prises. Ta demande du 9 décembre ; le reste des secousses est dans le document 66.</td></tr>
+<tr><td><b>B9 · Le colosse ouvre les yeux</b></td><td>au sceau</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Pierre qui gronde et souffle profond d'un géant qui s'éveille ; 3 s ; 2 prises.</td></tr>
+<tr><td><b>B10 · Le souffle du colosse</b></td><td>combat</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Souffle d'air énorme à travers la pierre ; 2 à 3 s ; 4 prises.</td></tr>
+<tr><td><b>B11 · Une prise sur sa pierre</b></td><td>escalade</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Une main qui agrippe la pierre, frottement de tissu ; 0,3 s ; 8 prises.</td></tr>
+<tr><td><b>B12 · La mort du colosse</b></td><td>fin du combat</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Effondrement lent d'un géant de pierre, grondement qui s'éteint ; 6 à 8 s ; 3 prises.</td></tr>
+<tr><td><b>B13 · Le pont-levis s'abaisse</b></td><td>ksar</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Chaînes qui se déroulent, bois lourd qui tombe et se pose ; 5 s ; 2 prises.</td></tr>
+<tr><td><b>B14 · Une bannière tombe</b></td><td>ksar</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Mât de bois qui craque, tissu qui claque en tombant ; 2,5 s ; 2 prises.</td></tr>
+<tr><td><b>B15 · La charrette poussée</b></td><td>ksar</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Roues de bois qui grincent sur la pierre ; 2 s ; 2 prises.</td></tr>
+</table>
+</div>
+
+<h3>Les ambiances (une par zone)</h3>
+<div class="table-defile">
+<table>
+<tr><th>Ambiance</th><th>Zone</th><th>Statut</th><th>Pour la fabriquer</th></tr>
+<tr><td>Le vent de la plaine</td><td>reste du monde, territoire du Coureur</td><td><span class="pill p-ok">Garder</span></td><td></td></tr>
+<tr><td>Le vent de l'ancien ksar (29 s)</td><td>ksar</td><td><span class="pill p-juge">À juger au labo</span></td><td class="fiche">Sinon : vent léger dans les ruines, rares oiseaux, la rivière au loin ; boucle de 30 s.</td></tr>
+<tr><td><b>A1 · La prison</b></td><td>cellule</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Intérieur de pierre, calme, gouttes lointaines ; boucle de 20 s.</td></tr>
+<tr><td><b>A2 · Le couloir</b></td><td>herse, couloir</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Vent qui s'engouffre entre deux hauts murs ; boucle de 20 s.</td></tr>
+<tr><td><b>A3 · Les dunes</b></td><td>Haut-Pas</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Sable qui siffle, vent chaud ; boucle de 30 s.</td></tr>
+<tr><td><b>A4 · La plaine de sel</b></td><td>Cloué</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Vent sec, grand vide, craquements fins du sel ; boucle de 30 s.</td></tr>
+<tr><td><b>A5 · L'oued</b></td><td>Radeau</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Filet d'eau sur des dalles de calcaire ; boucle de 30 s.</td></tr>
+<tr><td><b>A6 · Le marais</b></td><td>Enlisé</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Roseaux au vent, insectes, clapotis ; boucle de 30 s.</td></tr>
+<tr><td><b>A7 · La carrière</b></td><td>Buffle</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Vent dans des parois de grès, petits cailloux qui roulent ; boucle de 30 s.</td></tr>
+<tr><td><b>A8 · La steppe</b></td><td>Lance</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Vent dans les acacias, insectes secs ; boucle de 30 s.</td></tr>
+<tr><td><b>A9 · Le basalte</b></td><td>Enclume</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Vent grave et sourd sur une roche noire ; boucle de 30 s.</td></tr>
+<tr><td><b>A10 · Près de l'eau</b></td><td>lacs et rivière, partout</td><td><span class="pill p-manque">Manque</span></td><td class="fiche">Eau qui coule doucement contre une rive ; boucle de 20 s.</td></tr>
+</table>
+</div>
+
+<div class="q">
+ <fieldset class="choix" data-q="reussite" data-titre="Les trois notes de réussite">
+  <legend><h4>Question 8 · Les trois notes de chaque énigme résolue</h4></legend>
+  <label><input type="radio" name="r-reussite" value="a"><span>Choisir au labo entre les deux jingles qui existent (oud, qanoun)</span></label>
+  <label><input type="radio" name="r-reussite" value="b"><span>Fabriquer de vraies « trois notes » (4 prises) et les comparer au labo avec les deux existants<span class="conseil">mon conseil</span></span></label>
+ </fieldset>
+</div>
+
+<div class="q">
+ <fieldset class="choix" data-q="libere" data-titre="La musique du ksar libéré">
+  <legend><h4>Question 9 · La musique du ksar libéré</h4></legend>
+  <p>Tu as dit le 6 décembre que la musique change quand le ksar est libéré. Reste à savoir avec quoi.</p>
+  <label><input type="radio" name="r-libere" value="a"><span>D'abord essayer au labo la couche « repos » à l'oud déjà faite ; fabriquer seulement si elle ne va pas<span class="conseil">mon conseil</span></span></label>
+  <label><input type="radio" name="r-libere" value="b"><span>Fabriquer tout de suite une nouvelle piste, plus lumineuse</span></label>
+ </fieldset>
+</div>
+
+<div class="q">
+ <fieldset class="choix" data-q="liste" data-titre="La liste à fabriquer">
+  <legend><h4>La liste te va ?</h4></legend>
+  <label><input type="radio" name="r-liste" value="a"><span>Oui, tout ce qui est marqué « Manque » et « Refaire »</span></label>
+  <label><input type="radio" name="r-liste" value="b"><span>Oui, sauf ce que je note dans la remarque</span></label>
+ </fieldset>
+ <div class="rem-bloc"><label for="rem-liste">Remarque sur la liste</label><textarea id="rem-liste" class="rem" data-bloc="liste" rows="2"></textarea></div>
+</div>
+
+<!-- ============ 6 ============ -->
+<h2 id="plan"><span>6</span>Le plan</h2>
+<p>Par étapes courtes. Les jours sont des <b>estimations</b>. Chaque étape se vérifie par un vrai essai à la souris et au clavier.</p>
+<ol class="etapes">
+ <li><span class="jours">0,5 jour</span><b>Ce qui cloche.</b> Les sons posés du ksar redeviennent audibles, le doublon de la chute disparaît, le vent de la plaine sort de la prison et du ksar.</li>
+ <li><span class="jours">1 jour</span><b>Les zones dans l'éditeur.</b> Une boîte ou un cercle par zone, réglable hors Play. « Sons à l'écran » dit dans quelle zone on est.</li>
+ <li><span class="jours">2 jours</span><b>Les règles, avec ce qui existe déjà.</b> Musique légère, phrases à l'oud, jingles, couture de la horde, rebranchés dans le nouveau ksar. Chaque règle discutée a sa ligne dans le bandeau Level design pour comparer en jouant.</li>
+ <li><span class="jours">1 jour</span><b>Les musiques à fabriquer</b> (M1 à M5), sur ElevenLabs, au format des autres pistes, mesurées puis coupées sans aucun effet.</li>
+ <li><span class="jours">1,5 jour</span><b>Les bruitages et les ambiances à fabriquer</b> (B1 à B15, A1 à A10, les moutons). D'abord la liste courte sous tes yeux, puis la fabrication en nombre.</li>
+ <li><span class="jours">1,5 jour</span><b>Tout au labo, avec sa scène.</b> Chaque nouveau son se joue avec son action, comme tu l'as demandé le 23 novembre.</li>
+ <li><span class="jours">1 jour</span><b>Ton tri, puis les prises gardées dans le jeu.</b> Environ une heure d'écoute pour toi.</li>
+ <li><span class="jours">1 jour</span><b>Le vrai essai.</b> À la souris et au clavier : de la cellule au premier colosse, un territoire, un combat dans la plaine.</li>
+</ol>
+<p><b>En tout : environ 9,5 jours</b> (estimation). Le ksar et le premier colosse seuls : environ 6 jours. <b>Crédits ElevenLabs :</b> environ 20 000 (estimation : musiques 12 000, bruitages et ambiances 4 000, reprises 4 000). Dernier solde relevé : environ 98 000, le 5 décembre.</p>
+
+<div class="q">
+ <fieldset class="choix" data-q="gel" data-titre="Le gel des sons">
+  <legend><h4>Question 10 · Ta règle « ne change rien sans que j'aie testé le labo audio » (22 nov.)</h4></legend>
+  <label><input type="radio" name="r-gel" value="a"><span>Je trie d'abord au labo les sons existants, puis on fabrique</span></label>
+  <label><input type="radio" name="r-gel" value="b"><span>On fabrique les manques ; tout va au labo, aucun son existant ne change ; je trie tout d'un coup<span class="conseil">mon conseil</span></span></label>
+  <label><input type="radio" name="r-gel" value="c"><span>La règle est levée pour ce chantier</span></label>
+ </fieldset>
+</div>
+
+<div class="q">
+ <fieldset class="choix" data-q="ordre" data-titre="L'ordre">
+  <legend><h4>Question 11 · Dans quel ordre</h4></legend>
+  <label><input type="radio" name="r-ordre" value="a"><span>Le ksar et le premier colosse d'abord (la démo), puis les territoires et le monde<span class="conseil">mon conseil</span></span></label>
+  <label><input type="radio" name="r-ordre" value="b"><span>Tout le monde d'un coup</span></label>
+ </fieldset>
+</div>
+
+<div class="q">
+ <fieldset class="choix" data-q="credits" data-titre="Les crédits ElevenLabs">
+  <legend><h4>Question 12 · Combien de crédits ElevenLabs pour ce chantier</h4></legend>
+  <label><input type="radio" name="r-credits" value="a"><span>Jusqu'à 20 000<span class="conseil">mon conseil</span></span></label>
+  <label><input type="radio" name="r-credits" value="b"><span>Jusqu'à 40 000 (plus de prises à comparer)</span></label>
+  <label><input type="radio" name="r-credits" value="c"><span>Me demander à chaque lot</span></label>
+ </fieldset>
+ <div class="rem-bloc"><label for="rem-plan">Remarque sur le plan</label><textarea id="rem-plan" class="rem" data-bloc="plan" rows="2"></textarea></div>
+</div>
+
+<!-- ============ 7 ============ -->
+<h2 id="apres"><span>7</span>Plus tard, après ce document</h2>
+<div class="carte">
+<ul>
+ <li><b>La musique qui suit tes gestes</b> sur le colosse : un tour de corde, une cheville prise, sur son dos. Elle viendra une fois les zones et les règles posées, comme tu l'as demandé.</li>
+ <li><b>Les secousses du colosse</b> : le document 66 (le bruit lointain y est repris).</li>
+ <li>Les pas selon le sol (« plus tard », 2 déc.), la pluie et l'orage, la nage.</li>
+</ul>
+</div>
+
+<div class="carte">
+ <label for="note" style="font-weight:700">Remarque d'ensemble</label>
+ <textarea id="note" rows="3"></textarea>
+</div>
+
+<div class="repli" id="repli" hidden>
+ <h3>Tes choix, à recopier</h3>
+ <p id="repli-texte"></p>
+</div>
+</main>
+
+<div class="barre">
+ <span id="compte">0 réponse sur 15</span>
+ <button class="enr" id="enr" type="button">Enregistrer</button>
+ <span id="msg">Coche, puis touche Enregistrer.</span>
+</div>
+
+<script>(function(){
+  const groupes = Array.from(document.querySelectorAll("fieldset[data-q]"));
+  const ids = groupes.map(g => g.dataset.q);
+  const titres = {}, libelles = {};
+  groupes.forEach(g => {
+    titres[g.dataset.q] = g.dataset.titre;
+    libelles[g.dataset.q] = {};
+    g.querySelectorAll("label").forEach(l => {
+      const i = l.querySelector("input");
+      const c = l.cloneNode(true); const s = c.querySelector(".conseil"); if (s) s.remove();
+      libelles[g.dataset.q][i.value] = c.textContent.trim();
+    });
+  });
+  const blocs = Array.from(document.querySelectorAll("textarea.rem")).map(t => t.dataset.bloc);
+  const NOMS_BLOCS = {aujourdhui: "aujourd'hui", zones: "zones", regles: "règles", liste: "liste", plan: "plan"};
+  const msg = document.getElementById("msg");
+  const compte = document.getElementById("compte");
+  const noteEl = document.getElementById("note");
+  let state = {reponses: {}, notes: {}, note: ""};
+  let doc = null, saving = false, pending = false;
+
+  function lire(){
+    const r = {}, n = {};
+    ids.forEach(id => {
+      const c = document.querySelector('input[name="r-' + id + '"]:checked');
+      if (c) r[id] = c.value;
+    });
+    blocs.forEach(b => {
+      const t = document.querySelector('textarea.rem[data-bloc="' + b + '"]');
+      if (t && t.value.trim()) n[b] = t.value.trim();
+    });
+    state = {reponses: r, notes: n, note: noteEl.value.trim()};
+    const k = Object.keys(r).length;
+    compte.textContent = k + (k > 1 ? " réponses" : " réponse") + " sur " + ids.length;
+  }
+
+  function apply(d){
+    if (!d) { lire(); return; }
+    const r = d.reponses || {}, n = d.notes || {};
+    ids.forEach(id => {
+      document.querySelectorAll('input[name="r-' + id + '"]').forEach(i => { i.checked = (r[id] === i.value); });
+    });
+    blocs.forEach(b => {
+      const t = document.querySelector('textarea.rem[data-bloc="' + b + '"]');
+      if (t) t.value = n[b] || "";
+    });
+    noteEl.value = d.note || "";
+    lire();
+  }
+
+  function resume(){
+    const parts = ids.filter(id => state.reponses[id]).map(id => titres[id] + " : « " + libelles[id][state.reponses[id]] + " »");
+    const sans = ids.length - Object.keys(state.reponses).length;
+    let s = parts.length ? parts.join(" ; ") : "Aucune réponse";
+    if (sans) s += " ; " + sans + " question" + (sans > 1 ? "s" : "") + " sans réponse";
+    const rem = blocs.filter(b => state.notes[b]).map(b => NOMS_BLOCS[b] + " : « " + state.notes[b] + " »");
+    if (rem.length) s += " ; remarques, " + rem.join(", ");
+    if (state.note) s += " ; remarque d'ensemble : « " + state.note + " »";
+    return s + ".";
+  }
+
+  async function save(){
+    lire();
+    if (!doc) {
+      msg.textContent = "Choix notés sur cet écran seulement : la page n'est pas reliée. Ton choix est recopié en bas de la page.";
+      document.getElementById("repli-texte").textContent = resume();
+      document.getElementById("repli").hidden = false;
+      return;
+    }
+    if (saving) { pending = true; return; }
+    saving = true; msg.textContent = "Enregistrement…";
+    try {
+      await doc.set({reponses: state.reponses, notes: state.notes, note: state.note, resume: resume(), quand: new Date().toISOString()});
+      msg.textContent = "Enregistré.";
+    } catch (err) {
+      msg.textContent = "Pas enregistré (" + (err && err.code || "erreur") + "). Tes choix restent affichés.";
+    }
+    saving = false;
+    if (pending) { pending = false; save(); }
+  }
+
+  document.addEventListener("change", ev => {
+    if (ev.target.matches('input[type="radio"]')) { lire(); msg.textContent = "Pas encore enregistré : touche Enregistrer."; }
+  });
+  document.addEventListener("input", ev => {
+    if (ev.target.matches("textarea")) { lire(); msg.textContent = "Pas encore enregistré : touche Enregistrer."; }
+  });
+  document.getElementById("enr").addEventListener("click", save);
+  lire();
+
+  (async () => {
+    try {
+      const db = await (window.claude && window.claude.use ? window.claude.use("db") : null);
+      if (!db) { msg.textContent = "Tes choix restent sur cet écran : l'enregistrement n'est pas disponible ici."; return; }
+      doc = db.doc("choix/document-65");
+      const timer = setTimeout(() => { msg.textContent = "La page met du temps à se relier ; tes choix restent affichés."; }, 10000);
+      const snap = await doc.get(); clearTimeout(timer);
+      apply(snap.exists ? snap.data() : null);
+      msg.textContent = snap.exists ? "Tes choix précédents sont repris." : "Coche, puis touche Enregistrer.";
+    } catch (err) {
+      msg.textContent = "Tes choix restent sur cet écran (" + (err && err.code || "erreur") + ").";
+    }
+  })();
+})();
+</script>
+</body>
+</html>
